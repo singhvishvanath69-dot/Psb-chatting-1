@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PSB Chat</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1769d1">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#e8f0fb;--panel:#fff;--ink:#16202f;--mute:#6a7a90;--line:#e3e9f2;--acc:#1769d1;--acc2:#2f8cff;--in:#fff;--wall:#eaf1fa;--err:#c0392b;--sh:0 1px 2px rgba(20,50,100,.14);--grad:linear-gradient(135deg,#1558b8,#2f8cff);--dot:rgba(23,105,209,.09)}
+@media (prefers-color-scheme:dark){:root{--bg:#070c16;--panel:#101828;--ink:#e6edf7;--mute:#8393ab;--line:#1c2840;--acc:#5aa9ff;--acc2:#2f7fe0;--in:#1b2740;--wall:#0b1322;--err:#ff7b6b;--sh:0 1px 2px rgba(0,0,0,.5);--grad:linear-gradient(135deg,#143a75,#1f62c4);--dot:rgba(90,169,255,.07)}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:radial-gradient(1100px 600px at 8% -10%,rgba(47,140,255,.28),transparent),radial-gradient(900px 500px at 100% 110%,rgba(21,88,184,.22),transparent),var(--bg);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+.hide{display:none!important}
+.center{min-height:100%;display:grid;place-items:center;padding:20px}
+.card{background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:26px;padding:32px 28px;width:100%;max-width:390px;box-shadow:0 24px 64px rgba(21,88,184,.2)}
+#login .card{text-align:center}
+.logo{width:104px;height:104px;border-radius:26px;display:block;margin:0 auto 14px;box-shadow:0 10px 28px rgba(21,88,184,.35)}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.4px}
+p.sub{color:var(--mute);margin:0 0 20px;font-size:14px;line-height:1.5}
+.btn{background:var(--grad);color:#fff;border:0;border-radius:14px;padding:13px 16px;font-weight:700;cursor:pointer;width:100%;box-shadow:0 6px 16px rgba(23,105,209,.3);transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.sm{width:auto;padding:10px 16px}
+input.f{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);margin-bottom:12px;outline:none;transition:border .15s,box-shadow .15s}
+input.f:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(47,140,255,.2)}
+button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.err{color:var(--err);font-size:13px;min-height:18px;margin:0 0 8px}
+.app{height:100%;display:grid;grid-template-columns:350px 1fr;max-width:1180px;margin:0 auto;background:var(--panel);overflow:hidden}
+@media (min-width:761px){.app{height:calc(100% - 32px);margin:16px auto;border-radius:24px;box-shadow:0 30px 80px rgba(10,40,100,.28);border:1px solid var(--line)}}
+.side{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--grad);color:#fff}
+.top .who{flex:1;min-width:0}
+.top .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who small{color:rgba(255,255,255,.82)}
+.top .ib{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:7px 11px;cursor:pointer;font-size:13px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+.av img{width:100%;height:100%;object-fit:cover}
+.search{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.search input{margin:0;flex:1;border-radius:22px}
+.list{overflow:auto;flex:1}
+.row{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;border:0;background:none;width:100%;text-align:left;transition:background .15s}
+.row .av{box-shadow:0 0 0 2px var(--acc2)}
+.row:hover{background:var(--bg)}
+.row.on{background:color-mix(in srgb,var(--acc2) 14%,transparent)}
+.row .t{flex:1;min-width:0}
+.row .t b,.row .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{color:var(--mute);font-size:13px;margin-top:2px}
+.row time{color:var(--mute);font-size:11px;align-self:flex-start}
+.h{padding:12px 14px 4px;color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.3px}
+.empty{color:var(--mute);padding:24px 16px;font-size:14px;text-align:center}
+.badge{background:var(--grad);color:#fff;border-radius:11px;font-size:11px;font-style:normal;padding:3px 8px;font-weight:700;align-self:center}
+.main{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%}
+.msgs{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:6px;background-color:var(--wall);background-image:radial-gradient(var(--dot) 1.3px,transparent 1.3px);background-size:22px 22px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px 18px 18px 5px;background:var(--in);box-shadow:var(--sh);word-wrap:break-word;white-space:pre-wrap;line-height:1.4}
+.m.me{align-self:flex-end;background:var(--grad);color:#fff;border-radius:18px 18px 5px 18px}
+.m i{display:block;font-size:10px;opacity:.7;font-style:normal;margin-top:3px;text-align:right}
+.m img{display:block;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:4px;cursor:zoom-in}
+.m audio{display:block;width:220px;max-width:100%;height:38px;margin-bottom:2px}
+.m i button{background:none;border:0;cursor:pointer;font-size:11px;padding:0 0 0 6px;opacity:.75}
+.send{display:flex;align-items:center;gap:7px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+.send input{margin:0;flex:1;min-width:0;border-radius:22px}
+.send .ib{width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;border:0;background:var(--bg);cursor:pointer;font-size:18px;flex:none}
+.send .ib.live{background:#e53935;color:#fff;animation:pulse 1.2s infinite}
+.send #rBtn.live{width:auto;padding:0 12px;font-size:13px;font-weight:700}
+.send .btn{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.send .btn svg{width:20px;height:20px;fill:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(229,57,53,.22)}}
+@media (prefers-reduced-motion:reduce){.send .ib.live{animation:none}}
+.emo{display:flex;flex-wrap:wrap;gap:2px;padding:6px 10px;border-top:1px solid var(--line);background:var(--panel)}
+.emo button{background:none;border:0;font-size:22px;cursor:pointer;padding:4px}
+.ph{margin:auto;color:var(--mute);text-align:center;padding:20px}
+.back{display:none}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:grid;place-items:center;z-index:9}
+.lb img{max-width:94%;max-height:94%;border-radius:8px}
+@media (max-width:760px){
+ .app{grid-template-columns:1fr}
+ .main{display:none}
+ .app.open .side{display:none}
+ .app.open .main{display:flex}
+ .back{display:inline-block}
+ .m{max-width:86%}
+}
+</style>
+</head>
+<body>
+
+<div id="loading" class="center"><p class="sub" id="loadMsg">Loading…</p></div>
+<script>
+(function(){
+  function fail(t){var l=document.getElementById("loading"),m=document.getElementById("loadMsg");if(l&&!l.classList.contains("hide")&&m){m.style.color="#c0392b";m.textContent=t;}}
+  window.addEventListener("error",function(e){fail("Error: "+(e.message||"script load nahi hui")+" — internet check karo aur app ko http/https link se kholo (file se nahi).");});
+  setTimeout(function(){fail("Firebase connect nahi ho paya. Check karo: 1) app Firebase Hosting ya localhost se khuli hai, 2) internet chal raha hai, 3) Firebase me Authentication aur Firestore enable hain.");},8000);
+})();
+</script>
+
+<div id="login" class="center hide">
+ <div class="card">
+  <img class="logo" src="icon-192.png" alt="PSB Chat">
+  <h1>PSB Chat</h1>
+  <p class="sub">Google se login karo aur mobile number se chat shuru karo.</p>
+  <p id="loginErr" class="err"></p>
+  <button id="gBtn" class="btn">Google se login karo</button>
+  <button class="btn ghost inst hide" style="margin-top:8px">App install karo</button>
+ </div>
+</div>
+
+<div id="profile" class="center hide">
+ <div class="card">
+  <h1>Apni profile set karo</h1>
+  <p class="sub">Doosre log aapko isi number se dhundhenge.</p>
+  <input id="pName" class="f" placeholder="Aapka naam" maxlength="40" autocomplete="name">
+  <input id="pPhone" class="f" placeholder="Mobile number (10 digit)" inputmode="numeric" maxlength="15" autocomplete="tel">
+  <p id="pErr" class="err"></p>
+  <button id="pSave" class="btn">Profile save karo</button>
+  <button id="pCancel" class="btn ghost" style="margin-top:8px">Wapas jao</button>
+ </div>
+</div>
+
+<div id="app" class="app hide">
+ <section class="side">
+  <div class="top">
+   <div class="av" id="meAv"></div>
+   <div class="who"><b id="meName"></b><small id="mePhone"></small></div>
+   <button class="ib inst hide">Install</button>
+   <button class="ib" id="editBtn">Edit</button>
+   <button class="ib" id="outBtn">Logout</button>
+  </div>
+  <div class="search">
+   <input id="sInput" class="f" placeholder="Mobile number search karo" inputmode="numeric">
+   <button id="sBtn" class="btn sm">Search</button>
+  </div>
+  <div class="list" id="list"></div>
+ </section>
+ <section class="main">
+  <div id="noChat" class="ph">Number search karke ya recent chat khol ke baat shuru karo.</div>
+  <div id="chat" class="main hide">
+   <div class="top">
+    <button class="ib back" id="backBtn">←</button>
+    <div class="av" id="peerAv"></div>
+    <div class="who"><b id="peerName"></b><small id="peerPhone"></small></div>
+    <button class="ib" id="lBtn" title="Bolne ki bhasha">हि</button>
+   </div>
+   <div class="msgs" id="msgs"></div>
+   <div id="emo" class="emo hide"></div>
+   <div class="send">
+    <label class="ib att">📷<input id="fIn" type="file" accept="image/*" hidden></label>
+    <button class="ib" id="eBtn" type="button">😊</button>
+    <input id="mInput" class="f" placeholder="Message likho" autocomplete="off">
+    <button class="ib" id="dBtn" type="button" title="Bolkar likho">🗣</button>
+    <button class="ib" id="rBtn" type="button" title="Voice message">🎙</button>
+    <button class="ib hide" id="rCancel" type="button" title="Cancel">✕</button>
+    <button id="mBtn" class="btn" aria-label="Bhejo"><svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button>
+   </div>
+  </div>
+ </section>
+</div>
+
+<div id="lb" class="lb hide"><img id="lbImg" alt=""></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, orderBy, limit, onSnapshot, getDocs, serverTimestamp, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCkblGm-Esda5VbOZYkpQpHsBePhxen8hk",
+  authDomain: "psb-chtting.firebaseapp.com",
+  projectId: "psb-chtting",
+  storageBucket: "psb-chtting.firebasestorage.app",
+  messagingSenderId: "689058791105",
+  appId: "1:689058791105:web:e8a528524c004546415e40",
+  measurementId: "G-F6VW5EGSHL"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const show = id => ["loading","login","profile","app"].forEach(k => $(k).classList.toggle("hide", k !== id));
+const norm = s => (s || "").replace(/\D/g, "").slice(-10);
+const hasProfile = u => u && u.name && u.phone;
+
+let me = null, meDoc = null, peer = null, unsubChats = null, unsubMsgs = null, chats = [], openId = null;
+
+let unsubPeer = null, peerDoc = {}, msgDocs = [], seen = {}, lastTyping = 0, lastSig = "", sr = null;
+function setAv(el, name, photo) {
+  el.textContent = "";
+  if (photo) { const i = document.createElement("img"); i.src = photo; i.alt = ""; i.referrerPolicy = "no-referrer"; el.appendChild(i); }
+  else el.textContent = (name || "?").trim().charAt(0).toUpperCase();
+}
+const cid = (a, b) => [a, b].sort().join("_");
+const fmt = ts => {
+  if (!ts || !ts.toDate) return "";
+  const d = ts.toDate(), n = new Date();
+  return d.toDateString() === n.toDateString()
+    ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString([], { day: "numeric", month: "short" });
+};
+
+$("gBtn").onclick = async () => {
+  $("loginErr").textContent = "";
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $("loginErr").textContent = "Login nahi hua: " + (e.code || e.message); }
+};
+$("outBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  unsubChats && unsubChats(); unsubMsgs && unsubMsgs();
+  if (!user) { me = null; show("login"); return; }
+  me = user;
+  try {
+    const s = await getDoc(doc(db, "users", user.uid));
+    meDoc = s.exists() ? s.data() : null;
+  } catch (e) { $("loginErr").textContent = "Database error: " + e.code; show("login"); return; }
+  if (!hasProfile(meDoc)) openProfile(false); else startApp();
+});
+
+function openProfile(canCancel) {
+  $("pName").value = (meDoc && meDoc.name) || me.displayName || "";
+  $("pPhone").value = (meDoc && meDoc.phone) || "";
+  $("pErr").textContent = "";
+  $("pCancel").classList.toggle("hide", !canCancel);
+  show("profile");
+}
+$("pCancel").onclick = () => show("app");
+$("editBtn").onclick = () => openProfile(true);
+
+$("pSave").onclick = async () => {
+  const name = $("pName").value.trim(), phone = norm($("pPhone").value);
+  if (name.length < 2) return $("pErr").textContent = "Naam kam se kam 2 akshar ka likho.";
+  if (phone.length !== 10) return $("pErr").textContent = "10 digit ka mobile number daalo.";
+  $("pSave").disabled = true;
+  try {
+    const q = await getDocs(query(collection(db, "users"), where("phone", "==", phone)));
+    if (q.docs.some(d => d.id !== me.uid)) throw { code: "taken" };
+    meDoc = { uid: me.uid, name, phone, photo: me.photoURL || "" };
+    await setDoc(doc(db, "users", me.uid), meDoc, { merge: true });
+    startApp();
+  } catch (e) {
+    $("pErr").textContent = e.code === "taken" ? "Ye number pehle se kisi aur account par hai." : "Save nahi hua: " + (e.code || e.message);
+  }
+  $("pSave").disabled = false;
+};
+
+function startApp() {
+  show("app");
+  $("meName").textContent = meDoc.name;
+  $("mePhone").textContent = "+91 " + meDoc.phone;
+  setAv($("meAv"), meDoc.name, meDoc.photo);
+  if (!window._hb) { const beat = () => updateDoc(doc(db, "users", me.uid), { lastSeen: Date.now() }).catch(() => {}); beat(); window._hb = setInterval(beat, 45000); }
+  if ("Notification" in window && Notification.permission === "default") addEventListener("click", () => Notification.requestPermission(), { once: true });
+  unsubChats && unsubChats();
+  unsubChats = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", me.uid)), snap => {
+    chats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    chats.sort((a, b) => (b.lastAt?.toMillis?.() || 0) - (a.lastAt?.toMillis?.() || 0));
+    chats.forEach(c => { const t = c.lastAt?.toMillis?.() || 0; if (seen[c.id] !== undefined && t > seen[c.id] && c.lastFrom !== me.uid && (c.id !== openId || document.hidden)) notify(c); seen[c.id] = t; });
+    renderList(); if (peer) { updHeader(); renderMsgs(); }
+  }, e => { $("list").innerHTML = ""; addEmpty("Chats load nahi hui: " + e.code); });
+  renderList();
+}
+
+function addEmpty(t) { const d = document.createElement("div"); d.className = "empty"; d.textContent = t; $("list").appendChild(d); }
+function addHead(t) { const d = document.createElement("div"); d.className = "h"; d.textContent = t; $("list").appendChild(d); }
+function addRow(u, sub, time, on, click, badge) {
+  const b = document.createElement("button"); b.className = "row" + (on ? " on" : "");
+  const av = document.createElement("div"); av.className = "av"; setAv(av, u.name, u.photo);
+  const t = document.createElement("div"); t.className = "t";
+  const n = document.createElement("b"); n.textContent = u.name;
+  const s = document.createElement("span"); s.textContent = sub;
+  t.append(n, s); b.append(av, t);
+  if (time) { const tm = document.createElement("time"); tm.textContent = time; b.appendChild(tm); }
+  if (badge) { const g = document.createElement("em"); g.className = "badge"; g.textContent = badge; b.appendChild(g); }
+  b.onclick = click; $("list").appendChild(b);
+}
+
+let results = null;
+function renderList() {
+  $("list").innerHTML = "";
+  if (results !== null) {
+    addHead("Search result");
+    if (!results.length) addEmpty("Is number par koi user nahi mila.");
+    results.forEach(u => addRow(u, "+91 " + u.phone, "", false, () => { results = null; $("sInput").value = ""; openChat(u); }));
+  }
+  addHead("Recent chats");
+  if (!chats.length) addEmpty("Abhi koi chat nahi hai. Upar number search karo.");
+  chats.forEach(c => {
+    const pid = c.members.find(m => m !== me.uid), p = c.info?.[pid] || { name: "User" };
+    const prefix = c.lastFrom === me.uid ? "Aap: " : "";
+    addRow({ ...p, uid: pid }, prefix + (c.lastMessage || ""), fmt(c.lastAt), pid === peer?.uid, () => openChat({ ...p, uid: pid }), c.unread?.[me.uid] || 0);
+  });
+}
+
+$("sBtn").onclick = doSearch;
+$("sInput").onkeydown = e => { if (e.key === "Enter") doSearch(); };
+async function doSearch() {
+  const p = norm($("sInput").value);
+  if (!p) { results = null; return renderList(); }
+  try {
+    const q = await getDocs(query(collection(db, "users"), where("phone", "==", p), limit(5)));
+    results = q.docs.map(d => d.data()).filter(u => u.uid !== me.uid);
+  } catch (e) { results = []; }
+  renderList();
+}
+
+function openChat(u) {
+  peer = u; openId = cid(me.uid, u.uid);
+  $("noChat").classList.add("hide"); $("chat").classList.remove("hide");
+  $("app").classList.add("open");
+  $("peerName").textContent = u.name; $("peerPhone").textContent = u.phone ? "+91 " + u.phone : "";
+  setAv($("peerAv"), u.name, u.photo);
+  $("msgs").innerHTML = "";
+  unsubMsgs && unsubMsgs(); unsubPeer && unsubPeer();
+  unsubPeer = onSnapshot(doc(db, "users", u.uid), x => { peerDoc = x.data() || {}; updHeader(); });
+  unsubMsgs = onSnapshot(query(collection(db, "chats", openId, "messages"), orderBy("createdAt", "asc"), limit(300)), snap => {
+    msgDocs = snap.docs; renderMsgs();
+    const l = msgDocs[msgDocs.length - 1];
+    if (l && l.data().from !== me.uid) markRead();
+  }, () => {});
+  msgDocs = []; lastSig = ""; markRead();
+  renderList();
+  $("mInput").focus();
+}
+$("backBtn").onclick = () => { $("app").classList.remove("open"); peer = null; renderList(); };
+
+async function sendMsg(img, ex) {
+  const text = img || ex ? "" : $("mInput").value.trim();
+  if ((!text && !img && !ex) || !peer) return;
+  if (sr) sr.abort();
+  if (!img && !ex) $("mInput").value = "";
+  try {
+    await setDoc(doc(db, "chats", openId), {
+      members: [me.uid, peer.uid],
+      info: {
+        [me.uid]: { name: meDoc.name, phone: meDoc.phone, photo: meDoc.photo || "" },
+        [peer.uid]: { name: peer.name, phone: peer.phone || "", photo: peer.photo || "" }
+      },
+      lastMessage: ex ? "🎙 Voice message" : img ? "📷 Photo" : text.slice(0, 80), lastFrom: me.uid, lastAt: serverTimestamp(),
+      unread: { [peer.uid]: increment(1) }
+    }, { merge: true });
+    await addDoc(collection(db, "chats", openId, "messages"), { from: me.uid, text, ...(img ? { img } : {}), ...(ex || {}), createdAt: serverTimestamp() });
+  } catch (e) { alert("Message nahi gaya: " + (e.code || e.message)); $("mInput").value = text; }
+}
+$("mBtn").onclick = () => sendMsg();
+$("mInput").onkeydown = e => { if (e.key === "Enter") sendMsg(); };
+$("mInput").oninput = () => {
+  if (chats.some(x => x.id === openId) && Date.now() - lastTyping > 2500) { lastTyping = Date.now(); updateDoc(doc(db, "chats", openId), { ["typing." + me.uid]: Date.now() }).catch(() => {}); }
+};
+function markRead() {
+  if (!chats.some(x => x.id === openId)) return;
+  updateDoc(doc(db, "chats", openId), { ["unread." + me.uid]: 0, ["lastRead." + me.uid]: Date.now() }).catch(() => {});
+}
+function updHeader() {
+  if (!peer) return;
+  const c = chats.find(x => x.id === openId), tp = c?.typing?.[peer.uid] || 0, el = $("peerPhone");
+  if (Date.now() - tp < 4000) { el.textContent = "typing…"; setTimeout(updHeader, 4200); return; }
+  const ls = peerDoc.lastSeen || 0;
+  el.textContent = Date.now() - ls < 90000 ? "online" : ls ? "last seen " + fmt({ toDate: () => new Date(ls) }) : "+91 " + (peer.phone || "");
+}
+function renderMsgs() {
+  if (!peer) return;
+  const box = $("msgs"), c = chats.find(x => x.id === openId), rd = c?.lastRead?.[peer.uid] || 0;
+  const sig = msgDocs.map(d => d.id + (d.metadata.hasPendingWrites ? "p" : "")).join() + rd;
+  if (sig === lastSig) return; lastSig = sig;
+  box.innerHTML = "";
+  msgDocs.forEach(d => {
+    const m = d.data(), mine = m.from === me.uid, el = document.createElement("div");
+    el.className = "m" + (mine ? " me" : "");
+    if (m.img) { const im = document.createElement("img"); im.src = m.img; im.alt = "Photo"; im.onclick = () => { $("lbImg").src = m.img; $("lb").classList.remove("hide"); }; el.appendChild(im); }
+    if (m.audio) { const a = document.createElement("audio"); a.controls = true; a.preload = "metadata"; a.src = m.audio; el.appendChild(a); }
+    if (m.text) el.appendChild(document.createTextNode(m.text));
+    const t = document.createElement("i"), ms = m.createdAt?.toMillis?.() || 0;
+    t.textContent = fmt(m.createdAt) + (mine ? (ms && rd >= ms ? " ✓✓" : " ✓") : "");
+    if (mine) { const x = document.createElement("button"); x.textContent = "🗑"; x.title = "Delete"; x.onclick = () => confirm("Ye message sabke liye delete karein?") && deleteDoc(d.ref); t.appendChild(x); }
+    el.appendChild(t); box.appendChild(el);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function notify(c) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const p = c.info?.[c.lastFrom]?.name || "New message", o = { body: c.lastMessage, icon: "icon-192.png", tag: c.id };
+  navigator.serviceWorker?.ready.then(r => r.showNotification(p, o)).catch(() => new Notification(p, o));
+}
+$("fIn").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f || !peer) return;
+  const bmp = await createImageBitmap(f), k = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = bmp.width * k; cv.height = bmp.height * k;
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  sendMsg(cv.toDataURL("image/jpeg", 0.7));
+};
+$("lb").onclick = () => $("lb").classList.add("hide");
+"😀😂😍🥰😎😢😡👍🙏🔥🎉❤️😅🤔👏🙌💯😴🤝".match(/\p{Extended_Pictographic}\uFE0F?/gu).forEach(x => { const b = document.createElement("button"); b.type = "button"; b.textContent = x; b.onclick = () => { $("mInput").value += x; $("mInput").focus(); }; $("emo").appendChild(b); });
+$("eBtn").onclick = () => $("emo").classList.toggle("hide");
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let lang = "hi-IN";
+$("lBtn").onclick = () => { lang = lang === "hi-IN" ? "en-IN" : "hi-IN"; $("lBtn").textContent = lang === "hi-IN" ? "हि" : "EN"; };
+$("dBtn").onclick = () => {
+  if (!SR) return alert("Bolkar likhna Chrome ya Safari me chalta hai.");
+  if (sr) { sr.stop(); return; }
+  const base = $("mInput").value ? $("mInput").value + " " : "";
+  sr = new SR(); sr.lang = lang; sr.interimResults = true; sr.continuous = true;
+  sr.onresult = e => { $("mInput").value = base + [...e.results].map(r => r[0].transcript).join(" "); };
+  sr.onend = () => { sr = null; $("dBtn").classList.remove("live"); };
+  sr.onerror = () => {};
+  sr.start(); $("dBtn").classList.add("live");
+};
+let mr = null, chunks = [], t0 = 0, tick = null, cancelled = false;
+async function startRec() {
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(x => MediaRecorder.isTypeSupported(x));
+    mr = new MediaRecorder(st, { mimeType: mime, audioBitsPerSecond: 24000 }); chunks = []; cancelled = false;
+    mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+    mr.onstop = async () => {
+      st.getTracks().forEach(x => x.stop()); clearInterval(tick);
+      $("rBtn").classList.remove("live"); $("rBtn").textContent = "🎙"; $("rCancel").classList.add("hide");
+      const sec = Math.round((Date.now() - t0) / 1000); mr = null;
+      if (cancelled || sec < 1) return;
+      const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob(chunks, { type: chunks[0]?.type || "audio/webm" })); });
+      if (url.length > 900000) return alert("Voice message bahut lamba hai.");
+      sendMsg(null, { audio: url, dur: sec });
+    };
+    mr.start(); t0 = Date.now(); $("rBtn").classList.add("live"); $("rCancel").classList.remove("hide");
+    tick = setInterval(() => { const n = Math.round((Date.now() - t0) / 1000); $("rBtn").textContent = "■ " + Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); if (n >= 60) mr.stop(); }, 500);
+  } catch (e) { alert("Mic ki permission do (ya browser me mic supported nahi hai)."); }
+}
+$("rBtn").onclick = () => mr ? mr.stop() : startRec();
+$("rCancel").onclick = () => { cancelled = true; mr && mr.stop(); };
+let dip = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); dip = e; document.querySelectorAll(".inst").forEach(b => b.classList.remove("hide")); });
+document.querySelectorAll(".inst").forEach(b => b.onclick = () => { if (dip) { dip.prompt(); dip = null; document.querySelectorAll(".inst").forEach(x => x.classList.add("hide")); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
